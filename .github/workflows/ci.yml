@@ -15,12 +15,23 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: ci-watch -- bash --noprofile --norc -eo pipefail {0}
+
 jobs:
   validate:
     name: Validate Python
     runs-on: ubuntu-latest
+    timeout-minutes: 60
 
     steps:
+      - name: Setup CI watchdog
+        uses: floatytouch/ci-watchdog/setup@d3ba888d6f9443cf51bd51c026919f6b84aa9412 # v1
+        with:
+          mode: kill
+          stall-seconds: "1200"
+          install-gradle-init: "true"
       - name: Checkout repository
         uses: actions/checkout@v4
 
